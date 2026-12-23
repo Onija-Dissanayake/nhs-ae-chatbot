@@ -1,6 +1,6 @@
 # NHS A&E chatbot
 
-Ask questions about A&E waiting times in England in plain English. The chatbot finds the answer in NHS England's monthly figures or in official documents, and runs entirely on your own computer.
+Ask questions about A&E waiting times in England in plain English. The chatbot finds the answer in NHS England's monthly figures or in official documents. It runs on your own computer and uses Claude Sonnet, through Anthropic's API, to write the answers.
 
 This is a student project, not an official NHS service. For medical help call 111, or 999 in an emergency.
 
@@ -29,18 +29,18 @@ Streamlit page → FastAPI → router
 
 | Part | Tool |
 |---|---|
-| Language model | qwen3:8b, running locally in Ollama |
-| Document search | nomic-embed-text and pgvector |
+| Language model | Claude Sonnet 5.5, through Anthropic's API |
+| Document search | nomic-embed-text, running locally in Ollama, and pgvector |
 | Database | PostgreSQL |
 | Code | Python, LangChain, FastAPI, Streamlit |
 
 ## Testing
 
-[TEST_REPORT.md](TEST_REPORT.md) shows the questions I tested, the wrong answers I found, why they happened and what fixed them. It also explains why I went from five routes to two.
+[TEST_REPORT.md](TEST_REPORT.md) shows the questions I tested, the wrong answers I found, why they happened and what fixed them. It also explains why I went from five routes to two, and why I switched from qwen3:8b to Claude Sonnet.
 
 ## Run it yourself
 
-You need Python 3.13, [Ollama](https://ollama.com), and PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension. On a Mac, [Postgres.app](https://postgresapp.com) includes it. These commands are for Mac or Linux.
+You need Python 3.13, an [Anthropic API key](https://platform.claude.com), [Ollama](https://ollama.com), and PostgreSQL with the [pgvector](https://github.com/pgvector/pgvector) extension. On a Mac, [Postgres.app](https://postgresapp.com) includes it. These commands are for Mac or Linux.
 
 **1. Install the packages**
 
@@ -50,10 +50,9 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-**2. Download the models**
+**2. Download the document search model**
 
 ```bash
-ollama pull qwen3:8b
 ollama pull nomic-embed-text
 ```
 
@@ -64,7 +63,9 @@ createdb nhs
 cp .env.example .env
 ```
 
-Then open `.env` and replace `your_username` with your PostgreSQL username.
+Then open `.env`, replace `your_username` with your PostgreSQL username, remove the `#` before `ANTHROPIC_API_KEY=` and add your key after it.
+
+Each question costs about 1 cent. The question, the figures found and the document text are sent to Anthropic, so don't type personal medical details.
 
 **4. Add the audit report**
 
@@ -87,7 +88,14 @@ source .venv/bin/activate
 streamlit run app.py
 ```
 
-Open http://localhost:8501. The first answer can take around 20 seconds.
+Open http://localhost:8501. Answers usually take around 5 seconds.
+
+### Using a different model
+
+Change `MODEL` in `.env`, then restart the API.
+
+- **Another Claude model:** use its name, such as `claude-opus-5-6`. The cost per question will change.
+- **A free local model:** download one with `ollama pull`, such as `qwen3:8b`, then use its name. You don't need an API key. The prompts are now written for Claude Sonnet and haven't been tested on local models, so expect more mistakes.
 
 ## Files
 
@@ -105,7 +113,7 @@ Open http://localhost:8501. The first answer can take around 20 seconds.
 - For the 4 hour target, it shows the trust's figure next to the 95% standard, and leaves the comparison to you.
 - Ask one thing at a time. If a question needs both the figures and the documents, it may only answer one part.
 - Each question is answered separately, so follow-ups like "what about April?" don't work.
-- It is a small local model and can still make mistakes.
+- It uses an AI model, so it can still make mistakes.
 - It is meant to run on your own computer. Before sharing it online, it would need a read-only database user.
 
 ## Data sources

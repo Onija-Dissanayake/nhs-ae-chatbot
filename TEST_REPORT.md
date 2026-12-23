@@ -2,7 +2,7 @@
 
 This chatbot turns a question into SQL, runs it on a PostgreSQL database, and writes the answer in plain English. It can also answer questions about targets and definitions from three NHS documents. This report shows the questions I tested, what went wrong, why, and what fixed it.
 
-- **Model:** qwen3:8b running locally in Ollama, temperature 0
+- **Model:** I built and first tested it with qwen3:8b, running locally in Ollama at temperature 0. I later switched to Claude Sonnet 5.5 (see "Switching from qwen to Claude Sonnet"). Results before that section are from qwen.
 - **Data:** NHS England monthly A&E files, January to November 2026
 - **Tested:** 22 and 23 December 2026
 
@@ -329,6 +329,76 @@ The final version sent 17 of 17 questions to the right place, most of them new. 
 
 The third problem was caused by the fix for the second. The model copied the new example, even though the question named a trust.
 
+## Switching from qwen to Claude Sonnet
+
+I started with qwen3:8b because it is free and runs on my own computer. By the end, the mistakes that were left came from the model, not the data, so I tested the same chatbot with Claude Sonnet 5.5.
+
+### Why I switched
+
+These are two questions qwen still got wrong after all the fixes above:
+
+| Question | qwen3:8b | Claude Sonnet 5.5 |
+|---|---|---|
+| How far was Leeds from the NHS's 78% interim target in March 2026? | 78.6%, but it said the gap was 22.0% | 78.6%, which is 0.6 percentage points above. Correct |
+| Are GP streaming patients counted? | Described a different group of patients | Counted as a single attendance. Correct, and it matches the guide |
+
+For the first one, qwen's SQL worked out 100 minus 78 instead of comparing 78.6 with 78.
+
+I ran 49 questions on Sonnet: 39 general ones, then 10 more, mostly ones qwen had got wrong at some point. I checked its main figures against the database, and they all matched.
+
+| | qwen3:8b | Claude Sonnet 5.5 |
+|---|---|---|
+| Time per question | About 11 seconds (4 questions timed) | About 4 seconds |
+| Cost | Free | About 1 cent per question |
+| Where questions go | Stay on my computer | Sent to Anthropic |
+
+The downsides are the cost, and that questions leave my computer. The figures and documents are already public, but nobody should type personal medical details into it.
+
+This wasn't a full side by side test. I didn't run all 49 questions on qwen again, so most of the comparison uses its earlier results.
+
+### What went wrong after switching
+
+Sonnet was worse at one thing: choosing the route. It sent some figures questions to the documents, which couldn't answer them.
+
+| Question | What happened |
+|---|---|
+| What percentage of patients in England were seen within 4 hours in October 2026? | Not found |
+| Is Luton getting better or worse? | Not found |
+
+**Why:** the prompt said figures were for "a named trust, hospital or region", and to choose documents if unsure. It never mentioned England or getting better or worse. Sonnet seemed to follow the words exactly.
+
+**Fix:** I described the `sql` route more clearly instead of adding more examples.
+
+| 33 routing questions | Old wording | New wording |
+|---|---|---|
+| Claude Sonnet 5.5 | 27 or 28 | 31 |
+| qwen3:8b | 31 | 30 |
+
+The other two for Sonnet were questions that either source can answer.
+
+### Making the prompts simpler
+
+Many of the rules and examples were there to stop qwen making particular mistakes. Sonnet needed fewer of them, so I rewrote all four prompts.
+
+| Prompt | Before | After |
+|---|---|---|
+| Choosing the route | 7 examples | No examples, two clear descriptions |
+| Writing SQL | 25 rules, 12 examples | Short groups of facts and rules, 4 examples |
+| Wording the figures | 10 rules | 8 shorter rules |
+| Answering from documents | 9 rules, including fixed wording for the 4 hour target | 6 rules |
+
+**Finding the right trust:** Luton still came back as "No data was found", because its hospital is run by Bedfordshire Hospitals and no trust has Luton in its name. I didn't add a rule about Luton. Instead, if a place isn't in a trust's name, the query picks the A&E trust with the most sites matching it. This also worked for Grimsby and Watford, and Birmingham Children's Hospital no longer lists Oxford as an extra trust.
+
+**What went wrong in testing:** I ran 34 questions and found three problems.
+
+| Problem | Fix |
+|---|---|
+| Sonnet wrote an explanation before the SQL, so the SELECT check blocked it | It must now return only the SQL, in a fixed format |
+| "hello" got the message about calling 111 | The prompt now covers greetings |
+| Some answers explained what the results left out | A rule to keep answers short |
+
+After the fixes I ran 16 more checks, including the questions that had failed, and all were right. I didn't run all 34 again.
+
 ## What I learned
 
 1. **Explain the data in the prompt.** If a column isn't explained, the model guesses.
@@ -339,17 +409,15 @@ The third problem was caused by the fix for the second. The model copied the new
 6. **Retest everything after each change.**
 7. **Examples are stronger than rules.** When they disagreed, the model followed the example.
 8. **Don't make the router do too much.** One simple choice, with the checking done later, worked better than five.
+9. **Prompts don't always carry over between models.** Wording that suited qwen sent Sonnet to the wrong place, so I had to test again after switching. A stronger model also needed fewer rules and examples.
 
 ## Limits
 
 - This is a small test, and many of the rules were written to fix the same questions I tested with. New questions can still go wrong.
-- The router examples were also chosen using some of the same questions it was tested on.
 - For the 4 hour target, the chatbot shows the figure next to the 95% standard. It isn't told to say whether the trust met it.
 - It sometimes leaves out "Type 1" when it describes a figure.
-- "Are GP streaming patients counted?" is unreliable. It has answered about a different group of patients.
-- "Which trust had the most attendances in 2026?" gives the busiest single month, not the total for the year.
+- A question that needs both a figure and a rule may only get one part answered.
 - Some numbers are shown with a decimal, like "13,660.0".
 - The introduction is written by hand, so it has to be updated whenever the data, documents or model change.
 - Figures are per trust, not per hospital.
-- Some hospitals are listed under more than one trust in the sites table, so an answer can include a trust that only runs a clinic there.
-- Common names, such as St Mary's Hospital, match many different trusts.
+- Common names, such as St Mary's Hospital, match many different trusts. The answer shows only the one with the most matching sites, which may not be the one you meant.

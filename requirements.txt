@@ -8,6 +8,7 @@ pypdf==7.4.2
 langchain-core==1.9.6
 langchain-community==0.4.2
 langchain-ollama==1.2.0
+langchain-anthropic==1.9.3
 langchain-postgres==0.0.19
 langchain-text-splitters==1.2.0
 fastapi==0.168.4
