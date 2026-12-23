@@ -1,0 +1,11 @@
+# Private settings
+.env
+
+# Python and editor files
+.venv/
+__pycache__/
+.idea/
+.DS_Store
+
+# National Audit Office copyright, so link to it instead
+docs/policies/nao_patient_flow_report.pdf

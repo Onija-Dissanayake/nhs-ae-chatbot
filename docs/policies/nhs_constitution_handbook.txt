@@ -1,0 +1,55 @@
+Handbook to the NHS Constitution for England: waiting times
+Source: https://www.gov.uk/government/publications/supplements-to-the-nhs-constitution-for-england/the-handbook-to-the-nhs-constitution-for-england
+Version: Updated 24 January 2025
+Licence: Contains public sector information licensed under the Open Government Licence v3.0
+Note: Only the waiting times sections are included here.
+
+Right: “You have the right to access certain services commissioned by NHS bodies within maximum waiting times, or for the NHS to take all reasonable steps to offer you a range of suitable alternative providers if this is not possible. The waiting times are described in the handbook to the NHS Constitution.”
+
+You have the right to:
+- start your consultant-led treatment within a maximum of 18 weeks from referral for non-urgent conditions
+- a maximum 28-day wait from receipt of an urgent referral for suspected cancer, receipt of urgent referral from a cancer screening programme, or receipt of urgent referral with breast symptoms (where cancer not suspected) to the date you will be informed of a diagnosis or that cancer is ruled out
+
+If this is not possible, the ICB or NHS England, which commissions and funds your treatment, must take all reasonable steps to offer a suitable alternative provider, or if there is more than one, a range of suitable alternative providers, that would be able to see or treat you more quickly than the provider to which you were referred. A suitable alternative provider is one that can provide clinically appropriate treatment and is commissioned by an ICB or NHS England. You will need to contact either the provider you have been referred to or your local ICB before alternatives can be investigated for you. Your ICB or NHS England must take all reasonable steps to meet your request.
+
+Your right to start treatment within 18 weeks from referral will include treatments where a consultant retains overall clinical responsibility for the service or team, or for your treatment. This means the consultant will not necessarily be physically present for each appointment, but will take overall responsibility for your care. The setting of your consultant-led treatment, for example whether hospital based or in a GP-based clinic, will not affect your right to start treatment within 18 weeks.
+
+Exceptions
+
+The right to treatment is subject to various exceptions. In particular, the right to treatment within 18 weeks from referral will cease to apply in circumstances where:
+- you choose to wait longer
+- delaying the start of your treatment is in your best clinical interests, for example where smoking cessation or weight management is likely to improve the outcome of the treatment
+- it is clinically appropriate for your condition to be actively monitored in secondary care without clinical intervention or diagnostic procedures at that stage
+- you fail to attend appointments which you had chosen from a set of reasonable options
+- the treatment is no longer necessary
+
+The following services are not covered by the right:
+- services that are not consultant-led
+- maternity services
+- public health services provided or commissioned by local authorities
+
+Source of the right
+
+Part 9 of the National Health Service Commissioning Board and Clinical Commissioning Groups (Responsibilities and Standing Rules) Regulations 2012, as amended from time to time.
+
+Pledge: “The NHS commits to provide convenient, easy access to services within the waiting times set out in the handbook to the NHS Constitution.”
+
+All patients should receive high-quality care without any unnecessary delay.
+
+Patients can expect to be treated at the right time and according to their clinical priority. Patients with urgent conditions, such as cancer, will be able to be seen and receive treatment more quickly. Organisations’ performance is monitored across all waiting time pledges.
+
+There are a number of government pledges on waiting times, including:
+- a maximum one month (31-day) wait from a decision to treat, or earliest clinically appropriate date, to treatment of cancer
+- a maximum 2-month (62-day) wait from receipt of an urgent GP (or other referrer) referral for urgent suspected cancer or breast symptomatic referral, or urgent screening referral, or consultant upgrade, to first definitive treatment of cancer
+- a maximum 4-hour wait in A&E from arrival to admission, transfer or discharge
+- patients waiting for a diagnostic test should have been waiting less than 6 weeks from referral
+- all patients who have operations cancelled, on or after the day of admission (including the day of surgery), for non-clinical reasons to be offered another binding date within 28 days, or the patient’s treatment to be funded at the time and hospital of the patient’s choice
+- 75% of people referred to NHS talking therapies (formerly the improving access to psychological therapies (IAPT) programme) should begin treatment within 6 weeks of referral and 95% of people referred to the NHS talking therapies programme should begin treatment within 18 weeks of referral
+- 60% of people experiencing a first episode of psychosis will start treatment within a NICE-recommended package of care with a specialist early intervention in psychosis service within 2 weeks of referral
+- all ambulance trusts to:
+- respond to Category 1 calls in 7 minutes on average, and respond to 90% of Category 1 calls in 15 minutes
+- respond to Category 2 calls in 18 minutes on average, and respond to 90% of Category 2 calls in 40 minutes
+- respond to 90% of Category 3 calls in 120 minutes
+- respond to 90% of Category 4 calls in 180 minutes
+
+In addition, local authorities with public health responsibilities should bear in mind that it is best practice for the care of patients and their sexual partners to offer genito-urinary medicine appointments as soon as possible, and that the clinical evidence indicates a maximum of 48 hours.
