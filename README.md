@@ -103,6 +103,7 @@ Open http://localhost:8501. The first answer can take around 20 seconds.
 - Figures are for whole trusts, not single hospitals, and cover January to November 2026.
 - Figures are for Type 1 A&E (major A&E departments) unless you ask for Type 2, Type 3 or all types.
 - For the 4 hour target, it shows the trust's figure next to the 95% standard, and leaves the comparison to you.
+- Ask one thing at a time. If a question needs both the figures and the documents, it may only answer one part.
 - Each question is answered separately, so follow-ups like "what about April?" don't work.
 - It is a small local model and can still make mistakes.
 - It is meant to run on your own computer. Before sharing it online, it would need a read-only database user.
