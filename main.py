@@ -99,16 +99,18 @@ Finding the right trust:
 - If it is a hospital, or a town that is not in its trust's name, use the A&E trust with the most sites matching it, as in the last example.
 
 Writing the query:
+- Start with SELECT, never WITH. If you need a second query, put it inside the first one.
 - Always select trust_name or region, and month if there is only one month per row. Then select only the figures needed.
 - Keep the original column names, even after SUM. Name percentages pct_over_4hrs for Type 1, or all_pct_within_4hrs for all types.
-- For anything the tables don't cover, e.g. ambulances, staff or costs, return only: SELECT 'This data is not available' AS message;
+- With all_pct_within_4hrs, also select met_95_standard, worked out from the exact numbers and not the rounded percentage, as in the examples.
+- If the tables don't cover the question, e.g. ambulances, staff or costs, set available to false and leave sql empty.
 
 Examples:
 Question: Did Bristol meet the 4 hour target in May 2026?
-SELECT trust_name, month, ROUND(100.0 * (all_attendances - all_waited_over_4hrs) / NULLIF(all_attendances, 0), 1) AS all_pct_within_4hrs FROM ae_data WHERE month = '2026-05-01' AND trust_name ILIKE '%bristol%' AND all_attendances > 0;
+SELECT trust_name, month, ROUND(100.0 * (all_attendances - all_waited_over_4hrs) / NULLIF(all_attendances, 0), 1) AS all_pct_within_4hrs, all_waited_over_4hrs <= 0.05 * all_attendances AS met_95_standard FROM ae_data WHERE month = '2026-05-01' AND trust_name ILIKE '%bristol%' AND all_attendances > 0;
 
 Question: What percentage of patients in England were seen within 4 hours in May 2026?
-SELECT 'England' AS area, month, ROUND(100.0 * (SUM(all_attendances) - SUM(all_waited_over_4hrs)) / NULLIF(SUM(all_attendances), 0), 1) AS all_pct_within_4hrs FROM ae_data WHERE month = '2026-05-01' GROUP BY month;
+SELECT 'England' AS area, month, ROUND(100.0 * (SUM(all_attendances) - SUM(all_waited_over_4hrs)) / NULLIF(SUM(all_attendances), 0), 1) AS all_pct_within_4hrs, SUM(all_waited_over_4hrs) <= 0.05 * SUM(all_attendances) AS met_95_standard FROM ae_data WHERE month = '2026-05-01' GROUP BY month;
 
 Question: Which region had the most 4 hour waits in 2026?
 SELECT region, SUM(waited_over_4hrs) AS waited_over_4hrs FROM ae_data WHERE month BETWEEN '2026-01-01' AND '2026-12-01' GROUP BY region ORDER BY SUM(waited_over_4hrs) DESC NULLS LAST LIMIT 1;
@@ -128,7 +130,8 @@ Question: {question}""")
 
 
 class SQLQuery(BaseModel):
-    """One PostgreSQL SELECT query."""
+    """One PostgreSQL SELECT query, if the tables can answer the question."""
+    available: bool
     sql: str
 
 
@@ -150,6 +153,7 @@ labels = {
     "all_attendances": "attendances at all A&E types",
     "all_waited_over_4hrs": "patients at all A&E types who waited over 4 hours from arrival",
     "all_pct_within_4hrs": "% of patients at all A&E types seen within 4 hours",
+    "met_95_standard": "met the 95% standard",
     "waited_12hrs_for_bed": "patients at all A&E types who waited over 12 hours for a bed after the decision to admit",
 }
 
@@ -171,7 +175,7 @@ llm_prompt = ChatPromptTemplate.from_template(
 - Give each figure with its trust or region name, its month and year, and its A&E type. The column names say what each figure means.
 - If the results have no month, use the month or year in the question.
 - Give the figures for every trust in the results. A hospital's figures are listed under the trust that runs it, so the name may not match the question.
-- The 95% standard is added after your answer, so don't mention it or say whether it was met.
+- The NHS standard is for 95% of patients at all A&E types to be seen within 4 hours. When the results give that percentage, mention the standard and say whether each figure meets it, using the True or False in the results, because the percentage is rounded. Don't write True or False in the answer. Never compare the standard with Type 1 figures or with patients who waited over 4 hours.
 - If the question also asks something the results can't answer, say which part. Otherwise keep it short, and don't comment on what the results leave out.
 - If the results are empty, say only: No data was found.
 - Write numbers with commas and no decimals, and percentages with one decimal and a % sign.
@@ -190,11 +194,17 @@ def ask_sql(question):
 
     # Generating the SQL query
     try:
-        sql = sql_chain.invoke({
+        query = sql_chain.invoke({
             "schema": db.get_table_info(),
             "notes": Notes,
             "question": question,
-        }).sql
+        })
+
+        # Not in the database, so try the documents
+        if not query.available:
+            return ask_document(question)
+
+        sql = query.sql
         print(sql)
         rows = run_sql(sql)
 
@@ -205,17 +215,11 @@ def ask_sql(question):
         print("Error:", e)
         return "Something went wrong. Please try again."
 
-    # Not in the database, so try the documents
-    if rows.astype(str).eq("This data is not available").any(axis=None):
-        return ask_document(question)
-
     # Show dates like March 2026
     if "month" in rows.columns:
         rows["month"] = pd.to_datetime(rows["month"]).dt.strftime("%B %Y")
 
     results = rows.rename(columns=labels).to_string(index=False)
-    if "month" not in rows.columns:
-        results += "\nThere is no month here. The figures cover the whole period in the question."
 
     # Getting the answer
     answer = result_sql_chain.invoke({
@@ -223,9 +227,6 @@ def ask_sql(question):
         "sql": sql,
         "rows": results,
     })
-
-    if "all_pct_within_4hrs" in rows.columns and len(rows) > 0:
-        answer += "\n\nThe NHS standard is 95% within 4 hours."
 
     if "trust_name" in rows.columns and len(rows) > 0:
         answer += "\n\nFigures are for the whole trust, not one hospital."
@@ -242,7 +243,7 @@ introduction = f"""
 - I use two kinds of information: figures and documents.
 - My figures come from NHS England's monthly A&E data, January to November 2026. They cover attendances, waits over 4 hours, waits over 12 hours for a bed, and emergency admissions. They are for whole trusts, not single hospitals.
 - I give figures for Type 1 A&E (major A&E departments) unless you ask for Type 2, Type 3 or all types. The 4 hour target is measured across all types.
-- I can give the percentage of patients a trust saw within 4 hours, but I don't judge whether it met the target.
+- I can give the percentage of patients a trust saw within 4 hours, and say whether that met the 95% standard.
 - My documents are the NHS England A&E definitions guide (2019), the waiting times sections of the Handbook to the NHS Constitution (2025), and a National Audit Office report on patient flow through hospitals (2026).
 - For figures, I search a database. For targets, rights and definitions, I search the documents and show which ones I used.
 - I don't cover other NHS policies, staff, costs or medical advice.

@@ -399,6 +399,22 @@ Many of the rules and examples were there to stop qwen making particular mistake
 
 After the fixes I ran 16 more checks, including the questions that had failed, and all were right. I didn't run all 34 again.
 
+### Letting the model compare with the target
+
+With qwen, the code added "The NHS standard is 95% within 4 hours." after each answer, because qwen had compared the numbers wrongly. The model never saw that line. So when a question asked what the target was, Sonnet said it couldn't tell, and then the line appeared underneath.
+
+**Fix:** the standard is now in the prompt, and the code no longer adds the line. The prompt also says never to compare it with Type 1 figures or with patients who waited over 4 hours, which were qwen's two mistakes.
+
+**After:** I ran 9 questions. All the figures were right, and so was every comparison except one. Derbyshire Community Health Services saw 94.95% within 4 hours, which rounds to 95.0%, so the model said it met the standard when it just missed. Most answers looked like this one: "Did Barts meet the 4 hour target in March 2026?" now gets "No", with 75.9% for all A&E types. The Type 1 questions didn't mention the standard.
+
+**Fixing the rounding mistake:** the SQL now works out whether the standard was met from the exact numbers, before anything is rounded, and the model only puts the result into words.
+
+```sql
+all_waited_over_4hrs <= 0.05 * all_attendances AS met_95_standard
+```
+
+Meeting 95% within 4 hours is the same as having no more than 5% wait longer. Derbyshire Community Health Services now correctly comes back as not meeting it, and the other target questions I tried (Barts, London, England and Leeds) were still right.
+
 ## What I learned
 
 1. **Explain the data in the prompt.** If a column isn't explained, the model guesses.
@@ -414,7 +430,7 @@ After the fixes I ran 16 more checks, including the questions that had failed, a
 ## Limits
 
 - This is a small test, and many of the rules were written to fix the same questions I tested with. New questions can still go wrong.
-- For the 4 hour target, the chatbot shows the figure next to the 95% standard. It isn't told to say whether the trust met it.
+- Percentages are rounded to one decimal, so a trust just under 95% can show as 95.0% next to "did not meet the standard".
 - It sometimes leaves out "Type 1" when it describes a figure.
 - A question that needs both a figure and a rule may only get one part answered.
 - Some numbers are shown with a decimal, like "13,660.0".

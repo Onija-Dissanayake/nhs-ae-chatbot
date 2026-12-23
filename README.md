@@ -13,7 +13,7 @@ This is a student project, not an official NHS service. For medical help call 11
 | How many long waits did Barts have in March 2026? | The database |
 | What percentage of Barts patients at all A&E types were seen within 4 hours in March 2026? | The database |
 | When does the 4 hour clock start? | The documents |
-| Did Leeds meet the 4 hour target in June 2026? | The database, with the 95% standard next to it |
+| Did Leeds meet the 4 hour target in June 2026? | The database, compared with the 95% standard |
 | What data do you use? | A short introduction the chatbot has about itself |
 | How many nurses work in Barts? | It says it couldn't find that |
 
@@ -110,7 +110,7 @@ Change `MODEL` in `.env`, then restart the API.
 
 - Figures are for whole trusts, not single hospitals, and cover January to November 2026.
 - Figures are for Type 1 A&E (major A&E departments) unless you ask for Type 2, Type 3 or all types.
-- For the 4 hour target, it shows the trust's figure next to the 95% standard, and leaves the comparison to you.
+- For the 4 hour target, it compares the figure for all A&E types with the 95% standard. The database works out whether it was met, using the exact numbers.
 - Ask one thing at a time. If a question needs both the figures and the documents, it may only answer one part.
 - Each question is answered separately, so follow-ups like "what about April?" don't work.
 - It uses an AI model, so it can still make mistakes.
